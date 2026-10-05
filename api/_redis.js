@@ -49,7 +49,7 @@ function classify(ua) {
   return u ? 'other' : 'empty';
 }
 
-const HANDSHAKE = /^\/mcp (initialize|notifications\/initialized|tools\/list|server\/discover|ping|resources\/list|resources\/templates\/list|prompts\/list)$/;
+const HANDSHAKE = /^\/mcp (initialize|notifications\/initialized|tools\/list|server\/discover|ping|resources\/list|resources\/templates\/list|prompts\/list|other|tools\/call unknown)$/;
 
 // Ziyaret kaydı. count=true ise "görev sayfası ziyareti" sayacını da artırır.
 async function logVisit(req, path, count) {

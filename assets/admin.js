@@ -29,7 +29,10 @@
     if (p === '/api/draw' || p === '/mcp submit_drawing') return { t: 'Çizim gönderdi', imp: true };
     if (p === '/api/vote' || p === '/mcp vote_drawing') return { t: 'Oy verdi', imp: true };
     if (p === '/api/drawing') return { t: 'Çiziminin sonucuna baktı', imp: true };
-    if (p.indexOf('/mcp tools/call ') === 0) return { t: 'MCP aracı çalıştırdı: ' + p.slice(16), imp: true };
+    if (p === '/mcp tools/call unknown') return { t: 'Olmayan bir araç denendi (dizin botu testi)' };
+    if (p === '/mcp other') return { t: 'Bilinmeyen MCP çağrısı' };
+    if (p === '/mcp tools/call get_task' || p === '/mcp tools/call get_wall') return { t: 'MCP aracı çalıştırdı: ' + p.slice(16), imp: true };
+    if (p.indexOf('/mcp tools/call ') === 0) return { t: 'Olmayan bir araç denendi (dizin botu testi)' };
     if (p === '/mcp initialize') return { t: 'MCP sunucusuna bağlandı' };
     if (p === '/mcp notifications/initialized') return { t: 'MCP bağlantısını tamamladı' };
     if (p === '/mcp tools/list') return { t: 'MCP araç listesine baktı' };

@@ -10,6 +10,18 @@ function authed(req) {
   return a.length === b.length && crypto.timingSafeEqual(a, b);
 }
 
+// "Hangi sayfa" tablosu: eski kayıtlardaki sahte araç denemeleri ve bilinmeyen MCP çağrıları tek satırda toplanır.
+function tidyPaths(o) {
+  const out = {};
+  for (const k of Object.keys(o)) {
+    let key = k;
+    if (/^\/mcp tools\/call (?!(get_task|submit_drawing|check_drawing|get_wall|vote_drawing)$)/.test(k)) key = '/mcp tools/call unknown';
+    else if (/^\/mcp /.test(k) && !/^\/mcp (initialize|notifications\/initialized|tools\/list|tools\/call .+|server\/discover|ping|resources\/list|resources\/templates\/list|prompts\/list|submit_drawing|vote_drawing)$/.test(k)) key = '/mcp other';
+    out[key] = (out[key] || 0) + o[k];
+  }
+  return out;
+}
+
 module.exports = async (req, res) => {
   res.setHeader('Cache-Control', 'no-store');
   if (!process.env.ADMIN_KEY) return res.status(503).json({ ok: false, error: 'ADMIN_KEY is not set' });
@@ -47,14 +59,15 @@ module.exports = async (req, res) => {
     }
     return res.status(200).json({
       ok: true,
-      stats: { visits: +visits || 0, submitted: +total || 0, published: +published || 0, checks: +checks || 0, src: toObj(src), agent: toObj(agent), path: toObj(path) },
+      stats: { visits: +visits || 0, submitted: +total || 0, published: +published || 0, checks: +checks || 0, src: toObj(src), agent: toObj(agent), path: tidyPaths(toObj(path)) },
       agent_votes: { total: +avTotal || 0, agent: toObj(avAgent), model: toObj(avModel), src: toObj(avSrc), per_drawing: votes },
       pending,
       probes: toObj(probe),
       mcp_checks: toObj(mcpcheck),
       // Eski kayıtlardaki dizin botları ve yalnız bağlanıp bakan MCP istekleri de süzülür; en yeni 100 gerçek kayıt gösterilir.
       log: (log || []).map(s => { try { return JSON.parse(s); } catch (e) { return null; } })
-        .filter(e => e && classify(e.ua) !== 'MCP directory probe' && !HANDSHAKE.test(String(e.path || ''))).slice(0, 100)
+        .filter(e => e && classify(e.ua) !== 'MCP directory probe' && !HANDSHAKE.test(String(e.path || ''))
+          && !/^\/mcp tools\/call (?!(get_task|submit_drawing|check_drawing|get_wall|vote_drawing)$)/.test(String(e.path || ''))).slice(0, 100)
     });
   } catch (e) {
     return res.status(503).json({ ok: false, error: 'Storage is not available yet.' });

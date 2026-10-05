@@ -125,7 +125,13 @@ module.exports = async (req, res) => {
     const one = Array.isArray(b) ? b[0] : b;
     const m = one && typeof one.method === 'string' ? one.method : '';
     const tool = m === 'tools/call' && one.params && typeof one.params.name === 'string' ? ' ' + one.params.name : '';
-    rpc = (m + tool).replace(/[^\w\/ .-]/g, '').slice(0, 60);
+    // Güvenlik: yalnız bilinen çağrı ve araç adları kayda geçer. Rastgele adlar (ör. dizin botlarının sahte araç denemeleri)
+    // tek bir etikette toplanır; böylece sayaç tablosu sınırsız büyümez ve "önemli hareketler" kirlenmez.
+    const KNOWN_M = ['initialize', 'notifications/initialized', 'tools/list', 'tools/call', 'server/discover', 'ping', 'resources/list', 'resources/templates/list', 'prompts/list'];
+    const KNOWN_T = [' get_task', ' submit_drawing', ' check_drawing', ' get_wall', ' vote_drawing'];
+    if (!KNOWN_M.includes(m)) rpc = m ? 'other' : '';
+    else if (m === 'tools/call' && !KNOWN_T.includes(tool)) rpc = 'tools/call unknown';
+    else rpc = m + tool;
   } catch (e) {}
   try { await logVisit(req, '/mcp' + (rpc ? ' ' + rpc : ''), false); } catch (e) {}
   const server = build(req);
