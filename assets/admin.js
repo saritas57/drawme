@@ -14,7 +14,8 @@
   // Ziyaretçi türlerinin sade adı
   var AGENT = {
     browser: 'Tarayıcı (insan ya da tarayıcı ajanı)', other: 'Tanınmayan program', empty: 'Kimliksiz istek',
-    'other bot': 'Diğer bot', python: 'Python programı', node: 'Node programı', curl: 'curl', Go: 'Go programı', axios: 'axios'
+    'other bot': 'Diğer bot', python: 'Python programı', node: 'Node programı', curl: 'curl', Go: 'Go programı', axios: 'axios',
+    'test/monitor client': 'Test/izleme servisi', 'MCP directory probe': 'MCP dizin botu'
   };
   var agentName = function (a) { return AGENT[a] || a || '?'; };
   var SRC = { direct: 'Doğrudan', referrer: 'Bir linkten', main: 'Ana sitedeki link (EN)', 'main-tr': 'Ana sitedeki link (TR)', 'main-llms': 'Ana site llms.txt', llms: 'llms.txt', mcp: 'MCP', api: 'Doğrudan istek', form: 'Sayfadaki kutu', return: 'Sonuç sorgusu' };
@@ -92,6 +93,9 @@
       $('s-visits').textContent = s.visits; $('s-sub').textContent = s.submitted;
       $('s-pub').textContent = s.published; $('s-checks').textContent = s.checks;
       $('v-total').textContent = av.total || 0;
+      // Tekil istemci sayisi: kac farkli istemci yazdi / okudu
+      $('s-writers').textContent = Object.keys(j.writers || {}).length;
+      $('s-readers').textContent = Object.keys(j.readers || {}).length;
 
       var imp = $('important'); imp.textContent = '';
       var ims = j.log.filter(function (e) { return what(e.path).imp; });
@@ -129,6 +133,9 @@
       table('t-vmodel', av.model, function (k) { return k === '-' ? 'söylemedi' : k; });
       table('t-probe', j.probes);
       table('t-check', j.mcp_checks);
+      table('t-writers', j.writers);
+      table('t-readers', j.readers);
+      table('t-test', j.test_clients);
 
       var l = $('log'); l.textContent = '';
       if (!j.log.length) l.appendChild(el('li', 'empty', 'Kayıt yok.'));

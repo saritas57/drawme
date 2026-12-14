@@ -44,10 +44,17 @@ function classify(ua) {
   for (const [k, n] of BOTS) if (u.includes(k.toLowerCase())) return n;
   // MCP dizinlerinin ve tarayıcıların "sunucu çalışıyor mu" yoklamaları (mcphub-probe, ProofBench, verifymcp, BrickBlueBot vb.)
   if (/probe|registry|health|mcpindex|mcp-index|sondes|liveness|mcpbeat|sentineloracle|collector|observatory|uptime|monitor/.test(u)) return 'MCP directory probe';
+  // Test ve izleme istemcileri (kitscout-free-test, mcpwatch vb.): araç çağırsalar da gerçek kullanım sayılmaz, ayrı sayılır.
+  // Adı kendini ele vermeyen, panelde görülüp eklenen bilinen test/izleme servisleri de buraya girer.
+  if (/\btest|-test|_test|check|verify|canary|audit|benchmark|census|survey|watch|doesitmcp|mcptry|mcplantern|mcpstatus|mcpmeter|mcpheartbeat|kitscout|measurement|study|mcpyp/.test(u)) return 'test/monitor client';
   if (/bot\b|bot\/|crawler|spider/.test(u) && !u.includes('mozilla')) return 'other bot';
   if (u.includes('mozilla')) return 'browser';
   return u ? 'other' : 'empty';
 }
+
+// Yazma araclari: gercek is yapma niyeti gerektirir. Okuma araclari: her bot cagirir.
+const WRITE_PATH = /^(\/api\/(draw|vote)|\/mcp (submit_drawing|vote_drawing))$/;
+const READ_PATH = /^(\/api\/(task|wall|drawing)|\/mcp tools\/call (get_task|get_wall|check_drawing))$/;
 
 const HANDSHAKE = /^\/mcp (initialize|notifications\/initialized|tools\/list|server\/discover|ping|resources\/list|resources\/templates\/list|prompts\/list|other|tools\/call unknown)$/;
 
@@ -66,6 +73,12 @@ async function logVisit(req, path, count) {
     await pipe([['HINCRBY', 'v:probe', name, '1']]);
     return { src, agent, ua };
   }
+  // Test ve izleme servisleri: araç çalıştırsalar bile listeye yazılmaz, yalnız adlarıyla sayılır.
+  if (agent === 'test/monitor client') {
+    const name = (ua.split(/[\/\s(]/)[0] || 'unknown').slice(0, 40);
+    await pipe([['HINCRBY', 'v:testclient', name, '1']]);
+    return { src, agent, ua };
+  }
   // MCP'ye yalnız bağlanıp araç listesine bakan istekler (araç çalıştırmayan) listeye yazılmaz; istemci adıyla sayılır.
   // Yeni bir istemci adı (ör. gerçek bir ajan uygulaması) bu sayımda görünür; araç çalıştırırsa o satır listede çıkar.
   if (HANDSHAKE.test(path)) {
@@ -80,6 +93,10 @@ async function logVisit(req, path, count) {
     ['LTRIM', 'v:log', '0', '4999']
   ];
   if (count) cmds.push(['INCR', 'v:count'], ['HINCRBY', 'v:src', src, '1'], ['HINCRBY', 'v:agent', agent, '1']);
+  // Tekil istemci: kim okudu, kim yazdı. Asıl "gerçek kullanım" ölçüsü yazanların sayısı.
+  const client = (ua.split(/[\/\s(]/)[0] || 'kimliksiz').slice(0, 40);
+  if (WRITE_PATH.test(path)) cmds.push(['HINCRBY', 'v:writers', client, '1']);
+  else if (READ_PATH.test(path)) cmds.push(['HINCRBY', 'v:readers', client, '1']);
   await pipe(cmds);
   return { src, agent, ua };
 }
@@ -90,4 +107,4 @@ function toObj(flat) {
   return o;
 }
 
-module.exports = { pipe, ip, hash, esc, b64, baseUrl, classify, logVisit, toObj, HANDSHAKE };
+module.exports = { pipe, ip, hash, esc, b64, baseUrl, classify, logVisit, toObj, HANDSHAKE, WRITE_PATH, READ_PATH };

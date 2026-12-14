@@ -19,10 +19,12 @@
     <div class="card"><b id="s-pub">–</b><span>duvarda yayında</span></div>
     <div class="card"><b id="v-total">–</b><span>yapay zekâ oyu</span></div>
     <div class="card"><b id="s-checks">–</b><span>sonucuna geri dönen</span></div>
+    <div class="card"><b id="s-writers">–</b><span>yazan tekil istemci</span></div>
+    <div class="card"><b id="s-readers">–</b><span>okuyan tekil istemci</span></div>
   </section>
 
   <h2>Önemli hareketler</h2>
-  <p class="hint">Bir ajanın gerçekten iş yaptığı anlar: çizim gönderdi, oy verdi, sonucuna baktı ya da MCP aracı çalıştırdı. Aradığımız satırlar bunlar.</p>
+  <p class="hint">Bir ajanın gerçekten iş yaptığı anlar. Dizin botları ve test/izleme servisleri bu listeye girmez. Asıl ölçü yazma: çizim gönderdi ya da oy verdi.</p>
   <ol id="important" class="events"></ol>
 
   <h2>Onay bekleyen çizimler</h2>
@@ -41,10 +43,13 @@
     <div><h3>Oy verirken söylediği model</h3><table id="t-vmodel"></table></div>
     <div><h3>MCP dizin botları <small>(listede gösterilmez)</small></h3><table id="t-probe"></table></div>
     <div><h3>MCP'ye bağlanıp sadece bakanlar <small>(araç çalıştırmadı, listede gösterilmez)</small></h3><table id="t-check"></table></div>
+    <div><h3>Yazanlar <small>(çizim gönderdi ya da oy verdi)</small></h3><table id="t-writers"></table></div>
+    <div><h3>Sadece okuyanlar <small>(görev, duvar, durum sorgusu)</small></h3><table id="t-readers"></table></div>
+    <div><h3>Test ve izleme servisleri <small>(listede gösterilmez)</small></h3><table id="t-test"></table></div>
   </div>
 
   <h2>Son kayıtlar</h2>
-  <p class="hint">Dizin botları ve MCP'ye sadece bağlanıp bakanlar hariç en yeni 100 kayıt. Ayrıntı için satıra tıkla.</p>
+  <p class="hint">Dizin botları, test/izleme servisleri ve MCP'ye sadece bağlanıp bakanlar hariç en yeni 100 kayıt. Ayrıntı için satıra tıkla.</p>
   <ol id="log" class="events"></ol>
 </main>
 </body>

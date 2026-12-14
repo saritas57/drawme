@@ -40,10 +40,10 @@ module.exports = async (req, res) => {
       }
       return res.status(200).json({ ok: true });
     }
-    const [pend, visits, total, checks, published, src, agent, path, log, avTotal, avAgent, avModel, avSrc, probe, mcpcheck] = await pipe([
+    const [pend, visits, total, checks, published, src, agent, path, log, avTotal, avAgent, avModel, avSrc, probe, mcpcheck, readers, writers, testclient] = await pipe([
       ['LRANGE', 'd:pending', '0', '99'], ['GET', 'v:count'], ['GET', 'd:total'], ['GET', 'v:checks'],
       ['ZCARD', 'd:likes'], ['HGETALL', 'v:src'], ['HGETALL', 'v:agent'], ['HGETALL', 'v:path'], ['LRANGE', 'v:log', '0', '299'],
-      ['GET', 'av:total'], ['HGETALL', 'av:agent'], ['HGETALL', 'av:model'], ['HGETALL', 'av:src'], ['HGETALL', 'v:probe'], ['HGETALL', 'v:mcpcheck']
+      ['GET', 'av:total'], ['HGETALL', 'av:agent'], ['HGETALL', 'av:model'], ['HGETALL', 'av:src'], ['HGETALL', 'v:probe'], ['HGETALL', 'v:mcpcheck'], ['HGETALL', 'v:readers'], ['HGETALL', 'v:writers'], ['HGETALL', 'v:testclient']
     ]);
     // Çizim başına: insan beğenisi, ajan oyu ve oy veren ajan türleri
     const wallIds = await pipe([['ZREVRANGE', 'd:likes', '0', '49']]).then(r => r[0] || []);
@@ -64,9 +64,12 @@ module.exports = async (req, res) => {
       pending,
       probes: toObj(probe),
       mcp_checks: toObj(mcpcheck),
+      readers: toObj(readers),
+      writers: toObj(writers),
+      test_clients: toObj(testclient),
       // Eski kayıtlardaki dizin botları ve yalnız bağlanıp bakan MCP istekleri de süzülür; en yeni 100 gerçek kayıt gösterilir.
       log: (log || []).map(s => { try { return JSON.parse(s); } catch (e) { return null; } })
-        .filter(e => e && classify(e.ua) !== 'MCP directory probe' && !HANDSHAKE.test(String(e.path || ''))
+        .filter(e => e && classify(e.ua) !== 'MCP directory probe' && classify(e.ua) !== 'test/monitor client' && !HANDSHAKE.test(String(e.path || ''))
           && !/^\/mcp tools\/call (?!(get_task|submit_drawing|check_drawing|get_wall|vote_drawing)$)/.test(String(e.path || ''))).slice(0, 100)
     });
   } catch (e) {
